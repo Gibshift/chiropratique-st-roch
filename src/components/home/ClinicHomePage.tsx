@@ -316,7 +316,6 @@ export async function ClinicHomePage() {
                   height={210}
                   sizes="280px"
                   className="object-contain"
-                  style={{ height: 'auto' }}
                 />
               </div>
             </div>
