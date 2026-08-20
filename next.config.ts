@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
               "img-src 'self' data: blob: https:",
               "font-src 'self' data: https://fonts.gstatic.com",
               "connect-src 'self' https:",
-              "frame-src https://chiropratiquestroch.janeapp.com",
+              "frame-src https://chiropratiquestroch.janeapp.com https://www.google.com https://maps.google.com",
               "object-src 'none'",
               "base-uri 'self'",
               "form-action 'self'",
