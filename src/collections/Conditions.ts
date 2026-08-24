@@ -1,8 +1,17 @@
 import type { CollectionConfig } from 'payload'
 
+import { revalidatePath } from 'next/cache'
 import { authenticated } from '../access/authenticated'
 import { clinicRichTextEditor } from '../utilities/clinicRichTextEditor'
 import { slugify } from '../utilities/slugify'
+
+// Rafraîchit les pages qui affichent des conditions après une
+// création, une modification ou une suppression dans l'admin.
+function revalidateConditionPaths(slug?: string | null) {
+  revalidatePath('/conditions-traitees')
+  revalidatePath('/') // section Conditions sur l'accueil
+  if (slug) revalidatePath(`/conditions-traitees/${slug}`)
+}
 
 export const Conditions: CollectionConfig = {
   slug: 'conditions',
@@ -243,6 +252,25 @@ export const Conditions: CollectionConfig = {
         }
 
         return data
+      },
+    ],
+    afterChange: [
+      ({ doc, previousDoc, req: { context } }) => {
+        if (!context?.disableRevalidate) {
+          revalidateConditionPaths(doc?.slug)
+          if (previousDoc?.slug && previousDoc.slug !== doc?.slug) {
+            revalidatePath(`/conditions-traitees/${previousDoc.slug}`)
+          }
+        }
+        return doc
+      },
+    ],
+    afterDelete: [
+      ({ doc, req: { context } }) => {
+        if (!context?.disableRevalidate) {
+          revalidateConditionPaths(doc?.slug)
+        }
+        return doc
       },
     ],
   },

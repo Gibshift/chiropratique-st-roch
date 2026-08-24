@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { revalidatePath } from 'next/cache'
 import {
   MetaDescriptionField,
   MetaImageField,
@@ -10,6 +11,14 @@ import {
 import { authenticated } from '../access/authenticated'
 import { clinicRichTextEditor } from '../utilities/clinicRichTextEditor'
 import { slugify } from '../utilities/slugify'
+
+// Rafraîchit les pages qui affichent des services après une
+// création, une modification ou une suppression dans l'admin.
+function revalidateServicePaths(slug?: string | null) {
+  revalidatePath('/services')
+  revalidatePath('/') // section Services sur l'accueil
+  if (slug) revalidatePath(`/services/${slug}`)
+}
 
 export const Services: CollectionConfig = {
   slug: 'services',
@@ -165,6 +174,25 @@ export const Services: CollectionConfig = {
           data.slug = slugify(data.title)
         }
         return data
+      },
+    ],
+    afterChange: [
+      ({ doc, previousDoc, req: { context } }) => {
+        if (!context?.disableRevalidate) {
+          revalidateServicePaths(doc?.slug)
+          if (previousDoc?.slug && previousDoc.slug !== doc?.slug) {
+            revalidatePath(`/services/${previousDoc.slug}`)
+          }
+        }
+        return doc
+      },
+    ],
+    afterDelete: [
+      ({ doc, req: { context } }) => {
+        if (!context?.disableRevalidate) {
+          revalidateServicePaths(doc?.slug)
+        }
+        return doc
       },
     ],
   },
