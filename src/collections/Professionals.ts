@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { revalidatePath } from 'next/cache'
 import {
   MetaDescriptionField,
   MetaImageField,
@@ -10,6 +11,14 @@ import {
 import { authenticated } from '../access/authenticated'
 import { clinicRichTextEditor } from '../utilities/clinicRichTextEditor'
 import { slugify } from '../utilities/slugify'
+
+// Rafraîchit les pages qui affichent des professionnels après une
+// création, une modification ou une suppression dans l'admin.
+function revalidateProfessionalPaths(slug?: string | null) {
+  revalidatePath('/professionnels')
+  revalidatePath('/') // section équipe sur l'accueil
+  if (slug) revalidatePath(`/professionnels/${slug}`)
+}
 
 export const Professionals: CollectionConfig = {
   slug: 'professionals',
@@ -203,6 +212,26 @@ export const Professionals: CollectionConfig = {
           data.slug = slugify(data.name)
         }
         return data
+      },
+    ],
+    afterChange: [
+      ({ doc, previousDoc, req: { context } }) => {
+        if (!context?.disableRevalidate) {
+          revalidateProfessionalPaths(doc?.slug)
+          // Si le slug a changé, rafraîchir aussi l'ancienne URL.
+          if (previousDoc?.slug && previousDoc.slug !== doc?.slug) {
+            revalidatePath(`/professionnels/${previousDoc.slug}`)
+          }
+        }
+        return doc
+      },
+    ],
+    afterDelete: [
+      ({ doc, req: { context } }) => {
+        if (!context?.disableRevalidate) {
+          revalidateProfessionalPaths(doc?.slug)
+        }
+        return doc
       },
     ],
   },
