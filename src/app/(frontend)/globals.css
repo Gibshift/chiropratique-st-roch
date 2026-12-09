@@ -217,13 +217,91 @@
   }
 }
 
-/* Scroll reveal — désactivé sur mobile */
-@media (min-width: 1024px) {
+/* ─── Mouvement ───────────────────────────────────────────────────────────
+   Règle : sans JavaScript, ou avec « réduire les animations », tout est
+   visible tout de suite et rien ne bouge. Les états cachés n'existent que
+   sous (scripting: enabled) et (prefers-reduced-motion: no-preference).
+   Les animations n'utilisent que opacity / translate / scale : aucun
+   décalage de mise en page. Une fois finie, une animation ne rejoue plus
+   (classe anim-fini posée par AnimationsFinies.tsx). */
+:root {
+  --ease-doux: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cs-monte {
+  from {
+    opacity: 0;
+    translate: 0 var(--cs-dy, 18px);
+  }
+}
+
+@keyframes cs-trace {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes cs-prise {
+  from {
+    opacity: 0;
+    scale: 0.3;
+    translate: 0 14px;
+  }
+}
+
+@keyframes cs-glisse {
+  from {
+    translate: -28px 0;
+  }
+}
+
+/* Héros : cascade au chargement. La page reste invisible jusqu'à ce que le
+   thème soit posé (html[data-theme]) : la cascade démarre à ce moment-là. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme] .hero-pas:not(.anim-fini) {
+    animation: cs-monte 0.9s var(--ease-doux) backwards;
+    animation-delay: calc(var(--pas, 0) * 120ms + 60ms);
+  }
+
+  html[data-theme] .hero-trait:not(.anim-fini) {
+    transform-origin: left center;
+    animation: cs-trace 0.9s var(--ease-doux) backwards;
+    animation-delay: calc(var(--pas, 0) * 120ms + 60ms);
+  }
+
+  html[data-theme] .hero-glisse:not(.anim-fini) {
+    animation: cs-glisse 1.6s var(--ease-doux) 0.15s backwards;
+  }
+}
+
+/* Sections qui apparaissent au défilement (ScrollReveal) — bureau seulement */
+@media (min-width: 1024px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .sr-hidden {
     opacity: 0;
     transform: translateY(28px);
     will-change: transform, opacity;
-    transition: opacity 0.65s ease, transform 0.65s ease;
+    transition:
+      opacity 0.8s var(--ease-doux),
+      transform 0.9s var(--ease-doux);
+  }
+
+  /* Éléments en cascade dans une section (cartes) et traits rouges qui se tracent */
+  .sr-hidden:not(.sr-visible) .sr-item {
+    opacity: 0;
+  }
+
+  .sr-hidden:not(.sr-visible) .sr-trait {
+    scale: 0 1;
+  }
+
+  .sr-visible .sr-item:not(.anim-fini) {
+    animation: cs-monte 0.8s var(--ease-doux) backwards;
+    animation-delay: calc(var(--i, 0) * 90ms + 180ms);
+  }
+
+  .sr-visible .sr-trait:not(.anim-fini) {
+    transform-origin: left center;
+    animation: cs-trace 1s var(--ease-doux) 0.35s backwards;
   }
 }
 
@@ -233,11 +311,40 @@
   will-change: auto;
 }
 
+/* Formes géométriques (prises) qui arrivent en profondeur, une à une */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .prise[data-reveal]:not(.est-vue) {
+    opacity: 0 !important;
+  }
+
+  .prise.est-vue:not(.anim-fini) {
+    animation: cs-prise 1.2s var(--ease-doux) backwards;
+    animation-delay: calc(var(--i, 0) * 110ms);
+  }
+}
+
+/* Boutons de rendez-vous : léger soulèvement au survol, focus bien visible */
+.btn-lift {
+  transition-property: color, background-color, border-color, box-shadow, translate;
+  transition-duration: 0.25s;
+  transition-timing-function: var(--ease-doux);
+}
+
+.btn-lift:focus-visible {
+  outline: 2px solid #dc2626;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn-lift:hover {
+    translate: 0 -2px;
+    box-shadow: 0 10px 20px -12px rgb(220 38 38 / 0.6);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .sr-hidden {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .btn-lift {
+    transition-property: color, background-color, border-color;
   }
 }
 

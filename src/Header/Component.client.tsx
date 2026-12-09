@@ -46,7 +46,10 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, janeUrl, phone
   }, [headerTheme])
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60)
+    // Hystérésis : on passe en mode « défilé » après 60 px et on n'en sort qu'au-dessus de 24 px,
+    // pour que l'en-tête ne batte pas autour du seuil.
+    const onScroll = () => setScrolled((prev) => (prev ? window.scrollY > 24 : window.scrollY > 60))
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
@@ -98,12 +101,12 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, janeUrl, phone
     <>
       <header
         ref={headerRef}
-        className={`fixed inset-x-0 top-0 z-50 text-zinc-950 bg-white transition-all duration-300 ${scrolled ? 'shadow-[0_2px_12px_rgba(0,0,0,0.08)]' : ''}`}
+        className={`fixed inset-x-0 top-0 z-50 text-zinc-950 bg-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${scrolled ? 'shadow-[0_2px_12px_rgba(0,0,0,0.08)]' : ''}`}
         {...(theme ? { 'data-theme': theme } : {})}
       >
         <InfoBar phone={phone} openingHours={openingHours} scrolled={scrolled} address={address} />
-        <div className="relative w-full pr-4 sm:pr-6 lg:pr-8 xl:pr-12 transition-all duration-300">
-          <div className={`absolute bottom-0 right-0 h-px bg-zinc-950/10 transition-all duration-300 ${scrolled ? 'left-[70px]' : 'left-[96px]'}`} />
+        <div className="relative w-full pr-4 sm:pr-6 lg:pr-8 xl:pr-12 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none">
+          <div className={`absolute bottom-0 right-0 h-px bg-zinc-950/10 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${scrolled ? 'left-[70px]' : 'left-[96px]'}`} />
           <div className="grid grid-cols-[auto_1fr_auto] items-stretch gap-3 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-4 xl:gap-6">
             <Link href="/" className="flex shrink-0 items-center gap-4 self-stretch">
               <Image
@@ -111,7 +114,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, janeUrl, phone
                 alt="Logo Chiropratique St-Roch"
                 width={192}
                 height={192}
-                className={`h-full w-auto object-cover transition-all duration-300 ${scrolled ? 'max-h-[70px]' : 'max-h-[96px]'}`}
+                className={`h-full w-auto object-cover transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${scrolled ? 'max-h-[70px]' : 'max-h-[96px]'}`}
                 priority
               />
               <span className="hidden 2xl:inline font-[var(--font-barlow-condensed)] text-[16px] font-medium uppercase leading-none tracking-[0.28em] text-zinc-950">
@@ -130,7 +133,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, janeUrl, phone
                 href={janeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center justify-center border border-red-600 bg-red-600 px-5 text-white transition hover:bg-white hover:text-red-600 lg:hidden"
+                className="btn-lift inline-flex min-h-[44px] items-center justify-center border border-red-600 bg-red-600 px-5 text-white transition hover:bg-white hover:text-red-600 lg:hidden"
               >
                 <span className="whitespace-nowrap font-[var(--font-barlow-condensed)] text-[13px] font-medium uppercase leading-none tracking-[0.18em]">
                   Prendre rendez-vous
@@ -143,7 +146,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, janeUrl, phone
               href={janeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden min-h-[48px] min-w-[160px] self-center items-center justify-center whitespace-nowrap border border-red-600 bg-white/90 px-4 text-red-600 backdrop-blur-sm transition hover:bg-red-600 hover:text-white lg:inline-flex xl:min-h-[54px] xl:min-w-[190px] xl:px-5"
+              className="btn-lift hidden min-h-[48px] min-w-[160px] self-center items-center justify-center whitespace-nowrap border border-red-600 bg-white/90 px-4 text-red-600 backdrop-blur-sm transition hover:bg-red-600 hover:text-white lg:inline-flex xl:min-h-[54px] xl:min-w-[190px] xl:px-5"
             >
               <span className="font-[var(--font-barlow-condensed)] text-[13px] font-medium uppercase leading-none tracking-[0.14em] xl:text-[15px] xl:tracking-[0.22em]">
                 Prendre rendez-vous
@@ -212,7 +215,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data, janeUrl, phone
               href={janeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-[52px] w-full items-center justify-center border border-red-600 bg-white px-5 text-red-600 transition hover:bg-red-600 hover:text-white"
+              className="btn-lift flex min-h-[52px] w-full items-center justify-center border border-red-600 bg-white px-5 text-red-600 transition hover:bg-red-600 hover:text-white"
               onClick={() => setIsOpen(false)}
             >
               <span className="[-webkit-text-size-adjust:100%] [text-size-adjust:100%] whitespace-nowrap font-[var(--font-barlow-condensed)] text-[12px] font-medium uppercase leading-none tracking-[0.1em]">

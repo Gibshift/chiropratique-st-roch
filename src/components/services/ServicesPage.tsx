@@ -37,31 +37,31 @@ export async function ServicesPage() {
 
   return (
     <main className="relative bg-white text-zinc-950 isolate">
-      <GeometricShapes />
+      <GeometricShapes animate />
 
       {/* ─── Section 1 — Hero ─────────────────────────────────────────── */}
       <section className="bg-white pt-36 pb-16 lg:pt-40 lg:pb-20">
-        <ScrollReveal>
+        <div>
           <div className="relative z-10 mx-auto max-w-[1200px] px-6 lg:px-8">
 
             <div className="grid grid-cols-1 lg:grid-cols-[460px_1fr]">
 
-              {/* Gauche — message + actions */}
+              {/* Gauche — message + actions (cascade au chargement) */}
               <div className="flex flex-col justify-center py-8 lg:py-12 lg:pr-16">
-                <p className="text-[0.72rem] font-medium uppercase tracking-[0.12em] text-red-600">Services</p>
-                <h1 className="mt-4 font-[var(--font-barlow-condensed)] text-[clamp(2.2rem,5.5vw,4.5rem)] font-medium uppercase leading-[1.0] text-zinc-950">
+                <p className="hero-pas text-[0.72rem] font-medium uppercase tracking-[0.12em] text-red-600" style={{ '--pas': 0 } as React.CSSProperties}>Services</p>
+                <h1 className="hero-pas mt-4 font-[var(--font-barlow-condensed)] text-[clamp(2.2rem,5.5vw,4.5rem)] font-medium uppercase leading-[1.0] text-zinc-950" style={{ '--pas': 1 } as React.CSSProperties}>
                   Découvrez<br />Nos soins.
                 </h1>
-                <div className="mt-6 h-[2px] w-14 bg-red-600" />
-                <p className="mt-6 max-w-[380px] text-[1rem] leading-7 text-zinc-800">
+                <div className="hero-trait mt-6 h-[2px] w-14 bg-red-600" style={{ '--pas': 2 } as React.CSSProperties} />
+                <p className="hero-pas mt-6 max-w-[380px] text-[1rem] leading-7 text-zinc-800" style={{ '--pas': 3 } as React.CSSProperties}>
                   Chaque discipline répond à des besoins spécifiques. Notre équipe vous guide vers les soins les plus adaptés à votre situation.
                 </p>
-                <div className="mt-8 flex flex-wrap items-center gap-3">
+                <div className="hero-pas mt-8 flex flex-wrap items-center gap-3" style={{ '--pas': 4 } as React.CSSProperties}>
                   <a
                     href={JANE_BASE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex min-h-[46px] items-center gap-3 border border-red-600 bg-red-600 px-6 text-[12px] font-bold uppercase tracking-[0.16em] text-white transition hover:bg-white hover:text-red-600"
+                    className="btn-lift group inline-flex min-h-[46px] items-center gap-3 border border-red-600 bg-red-600 px-6 text-[12px] font-bold uppercase tracking-[0.16em] text-white transition hover:bg-white hover:text-red-600"
                   >
                     <span className="whitespace-nowrap">Prendre rendez-vous</span>
                     <svg aria-hidden="true" viewBox="0 0 44 10" className="h-2.5 w-8 flex-shrink-0 transition duration-200 group-hover:translate-x-1">
@@ -70,28 +70,28 @@ export async function ServicesPage() {
                   </a>
                   <a
                     href="#services-grid"
-                    className="inline-flex min-h-[46px] items-center border border-red-600 px-6 text-[12px] font-bold uppercase tracking-[0.16em] text-red-600 transition hover:bg-red-600 hover:text-white whitespace-nowrap"
+                    className="btn-lift inline-flex min-h-[46px] items-center border border-red-600 px-6 text-[12px] font-bold uppercase tracking-[0.16em] text-red-600 transition hover:bg-red-600 hover:text-white whitespace-nowrap"
                   >
                     Je ne sais pas lequel choisir ↓
                   </a>
                 </div>
               </div>
 
-              {/* Droite — illustration (desktop uniquement) */}
+              {/* Droite — illustration (desktop uniquement) : visible tout de suite, glisse doucement en place */}
               <div className="hidden lg:block relative overflow-hidden">
                 <Image
                   src="/assets/famille-contact-ordinateur-siteweb-droite.png"
                   alt="Famille utilisant un ordinateur pour prendre rendez-vous à la clinique"
                   fill
                   sizes="700px"
-                  className="object-contain object-right-bottom pointer-events-none"
+                  className="hero-glisse object-contain object-right-bottom pointer-events-none"
                   priority
                 />
               </div>
 
             </div>
           </div>
-        </ScrollReveal>
+        </div>
       </section>
 
       {/* ─── Section 2 — Les disciplines ──────────────────────────────── */}
@@ -119,7 +119,8 @@ export async function ServicesPage() {
                       <a
                         key={service.id}
                         href={`/services/${service.slug}`}
-                        className="group relative flex flex-col bg-white px-6 py-8 transition hover:bg-zinc-50"
+                        className="sr-item group relative flex flex-col bg-white px-6 py-8 transition hover:bg-zinc-50"
+                        style={{ '--i': idx, '--cs-dy': '30px' } as React.CSSProperties}
                       >
                         <h2 className="font-[var(--font-barlow-condensed)] text-[1.15rem] font-medium uppercase leading-none tracking-[0.02em]">
                           <span className="text-red-600">{title.charAt(0)}</span>
@@ -163,7 +164,7 @@ export async function ServicesPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-px bg-zinc-200 sm:grid-cols-2 lg:grid-cols-3">
-              {services.docs.map((service: any) => {
+              {services.docs.map((service: any, idx: number) => {
                 const slug = (service.slug as string ?? '').toLowerCase()
                 const meta = SERVICE_META[slug] ?? {
                   when: service.shortDescription ?? '',
@@ -176,19 +177,20 @@ export async function ServicesPage() {
                 const janeUrl = JANE_SERVICE_URLS[slug]
                 return (
                   <div key={service.id} className="flex flex-col gap-4 bg-white px-6 py-8">
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="sr-item flex items-center justify-between gap-3" style={{ '--i': idx } as React.CSSProperties}>
                       <a href={`/services/${service.slug}`} className="font-[var(--font-barlow-condensed)] text-[1rem] font-medium uppercase leading-snug tracking-[0.02em] text-zinc-950 transition hover:text-red-600">
                         {service.title}
                       </a>
                       <div className="flex-shrink-0">{meta.icon}</div>
                     </div>
-                    <p className="flex-1 text-[0.85rem] leading-6 text-zinc-500">{meta.when}</p>
+                    <p className="sr-item flex-1 text-[0.85rem] leading-6 text-zinc-500" style={{ '--i': idx + 0.5 } as React.CSSProperties}>{meta.when}</p>
                     {janeUrl && (
                       <a
                         href={janeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-2 flex min-h-[40px] w-full items-center justify-center border border-red-600 px-3 text-[9px] font-bold uppercase tracking-[0.08em] text-red-600 transition hover:bg-red-600 hover:text-white"
+                        style={{ '--i': idx + 1 } as React.CSSProperties}
+                        className="sr-item btn-lift mt-2 flex min-h-[40px] w-full items-center justify-center border border-red-600 px-3 text-[9px] font-bold uppercase tracking-[0.08em] text-red-600 transition hover:bg-red-600 hover:text-white"
                       >
                         <span className="whitespace-nowrap">Prendre rendez-vous en {service.title}</span>
                       </a>
@@ -198,16 +200,16 @@ export async function ServicesPage() {
               })}
 
               {/* Carte CTA — toujours pas certain */}
-              <div className="flex flex-col justify-between bg-zinc-900 px-8 py-8">
-                <p className="text-[0.62rem] font-medium uppercase tracking-[0.18em] text-red-400">
+              <div className="flex flex-col justify-between bg-zinc-900 px-8 py-8" style={{ '--i': services.docs.length } as React.CSSProperties}>
+                <p className="sr-item text-[0.62rem] font-medium uppercase tracking-[0.18em] text-red-400">
                   Pas encore certain?
                 </p>
-                <p className="mt-4 font-[var(--font-barlow-condensed)] text-[1rem] font-medium uppercase leading-snug text-zinc-200">
+                <p className="sr-item mt-4 font-[var(--font-barlow-condensed)] text-[1rem] font-medium uppercase leading-snug text-zinc-200">
                   Notre équipe vous oriente vers le soin le plus adapté.
                 </p>
                 <a
                   href="/contact"
-                  className="group mt-2 flex min-h-[40px] w-full items-center justify-center border border-red-400 text-[9.5px] font-bold uppercase tracking-[0.16em] text-red-400 transition hover:bg-white hover:border-white hover:text-red-600"
+                  className="sr-item group mt-2 flex min-h-[40px] w-full items-center justify-center border border-red-400 text-[9.5px] font-bold uppercase tracking-[0.16em] text-red-400 transition hover:bg-white hover:border-white hover:text-red-600"
                 >
                   Nous contacter
                 </a>

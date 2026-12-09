@@ -1,4 +1,5 @@
 import React from 'react'
+import { RevealOnView } from './RevealOnView'
 
 type Hold = { type: 'circle' | 'square' | 'triangle'; x: string; y: string; size: number; rotate: number }
 
@@ -35,34 +36,48 @@ const defaultHolds: Hold[] = [
   { type: 'circle',   x: '83%', y: '55%', size: 9, rotate: 0   },
 ]
 
-export function GeometricShapes({ holds = defaultHolds }: { holds?: Hold[] }) {
+/**
+ * animate : les formes arrivent en profondeur, une à une, quand elles entrent
+ * à l'écran (voir .prise dans globals.css). Sans JavaScript ou en mouvement
+ * réduit, elles sont simplement là.
+ */
+export function GeometricShapes({ holds = defaultHolds, animate = false }: { holds?: Hold[]; animate?: boolean }) {
   return (
     <div className="hidden min-[1200px]:block pointer-events-none absolute inset-0 z-0" aria-hidden>
       {holds.map((h, i) => {
         const s = h.size
-        const style: React.CSSProperties = {
+        const style = {
           position: 'absolute',
           left: h.x,
           top: h.y,
           transform: `rotate(${h.rotate}deg)`,
           opacity: 0.22,
+          ...(animate ? { '--i': i % 6 } : {}),
+        } as React.CSSProperties
+        const props = {
+          style,
+          width: s,
+          height: s,
+          viewBox: '0 0 10 10',
+          ...(animate ? { className: 'prise', 'data-reveal': '' } : {}),
         }
         if (h.type === 'circle') return (
-          <svg key={i} style={style} width={s} height={s} viewBox="0 0 10 10">
+          <svg key={i} {...props}>
             <circle cx="5" cy="5" r="4" fill="none" stroke="#18181b" strokeWidth="1.5" />
           </svg>
         )
         if (h.type === 'square') return (
-          <svg key={i} style={style} width={s} height={s} viewBox="0 0 10 10">
+          <svg key={i} {...props}>
             <rect x="1" y="1" width="8" height="8" fill="none" stroke="#18181b" strokeWidth="1.5" />
           </svg>
         )
         return (
-          <svg key={i} style={style} width={s} height={s} viewBox="0 0 10 10">
+          <svg key={i} {...props}>
             <polygon points="5,1 9,9 1,9" fill="none" stroke="#18181b" strokeWidth="1.5" />
           </svg>
         )
       })}
+      {animate && <RevealOnView />}
     </div>
   )
 }

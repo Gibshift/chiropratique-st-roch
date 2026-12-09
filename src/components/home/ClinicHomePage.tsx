@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { getPayload } from 'payload'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { GeometricShapes } from '@/components/ui/GeometricShapes'
+import { HeroParallax } from '@/components/ui/HeroParallax'
 import { JANE_BASE_URL } from '@/utilities/jane'
 
 const SHAPES_SERVICES = [
@@ -83,7 +84,7 @@ function ServiceTitle({ title }: { title: string }) {
 
 
 function SectionAccent({ className }: { className?: string }) {
-  return <div className={`h-[3px] w-20 bg-red-600 ${className ?? ''}`} />
+  return <div className={`sr-trait h-[3px] w-20 bg-red-600 ${className ?? ''}`} />
 }
 
 
@@ -225,9 +226,10 @@ export async function ClinicHomePage() {
       {/* ─── Section 1 — Hero ─────────────────────────────────────────── */}
       <section className="relative min-h-[640px] overflow-hidden bg-[#f6f1e8] lg:min-h-[68svh]">
 
-        {/* Photo en fond absolu — toutes tailles */}
+        {/* Photo en fond absolu — toutes tailles. Affichée tout de suite (image LCP) ;
+            parallaxe très légère au défilement, bureau seulement. */}
         <div className="pointer-events-none absolute inset-0">
-          <div className="relative h-full">
+          <HeroParallax className="relative h-full lg:will-change-transform">
             <Image
               src="/assets/salle-chiro-ville-fused-watercolor.png"
               alt="Salle de soins de la clinique Chiropratique St-Roch à Québec"
@@ -237,25 +239,26 @@ export async function ClinicHomePage() {
               priority
             />
             <div className="absolute inset-0 bg-black/15" />
-          </div>
+          </HeroParallax>
         </div>
 
         {/* Carré blanc — décalé vers le bas sur mobile pour laisser l'image apparaître */}
         <div className="absolute inset-x-0 bottom-[90px] top-[160px] z-10 bg-white/70 backdrop-blur-md lg:inset-0 lg:bg-transparent lg:backdrop-blur-none">
           <div className="mx-auto h-full max-w-[var(--content-max-w)] px-6 lg:px-8">
             <div className="flex h-full flex-col items-center justify-center lg:bg-white lg:shadow-[-12px_0_24px_rgba(0,0,0,0.35),12px_0_24px_rgba(0,0,0,0.35)]">
-              <ScrollReveal>
+              {/* Cascade au chargement : surtitre, titre mot par mot, sous-titre, bouton */}
+              <div>
                 <div className="flex flex-col items-center px-6 text-center lg:translate-y-8 lg:px-16">
-                  <p className="text-[0.62rem] font-medium uppercase tracking-[0.12em] text-red-600">
+                  <p className="hero-pas text-[0.62rem] font-medium uppercase tracking-[0.12em] text-red-600" style={{ '--pas': 0 } as React.CSSProperties}>
                     Soins manuels · corps en mouvement
                   </p>
 
                   <h1 className="mt-3 font-[var(--font-barlow-condensed)] text-[clamp(2.4rem,9vw,8rem)] font-medium uppercase leading-[1.0] text-zinc-950">
-                    Chiropratique
-                    <span className="block text-red-600">St-Roch</span>
+                    <span className="hero-pas inline-block" style={{ '--pas': 1, '--cs-dy': '0.25em' } as React.CSSProperties}>Chiropratique</span>
+                    <span className="hero-pas block text-red-600" style={{ '--pas': 2, '--cs-dy': '0.25em' } as React.CSSProperties}>St-Roch</span>
                   </h1>
 
-                  <p className="mt-4 text-[1rem] leading-7 text-zinc-800">
+                  <p className="hero-pas mt-4 text-[1rem] leading-7 text-zinc-800" style={{ '--pas': 3.5 } as React.CSSProperties}>
                     Une clinique, plusieurs disciplines, une seule priorité : vous.
                   </p>
 
@@ -263,7 +266,8 @@ export async function ClinicHomePage() {
                     href={janeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group mt-12 inline-flex min-h-[54px] w-fit items-center gap-4 border border-red-600 bg-white px-7 text-[13px] font-bold uppercase tracking-[0.16em] text-red-600 transition hover:bg-red-600 hover:text-white"
+                    style={{ '--pas': 4.5 } as React.CSSProperties}
+                    className="hero-pas btn-lift group mt-12 inline-flex min-h-[54px] w-fit items-center gap-4 border border-red-600 bg-white px-7 text-[13px] font-bold uppercase tracking-[0.16em] text-red-600 transition hover:bg-red-600 hover:text-white"
                   >
                     <span className="whitespace-nowrap">Prendre rendez-vous</span>
 
@@ -283,7 +287,7 @@ export async function ClinicHomePage() {
                     </svg>
                   </a>
                 </div>
-              </ScrollReveal>
+              </div>
             </div>
           </div>
         </div>
@@ -322,11 +326,12 @@ export async function ClinicHomePage() {
 
             {/* Rangée unique de cartes */}
             <div className="grid border-l border-t border-zinc-400 grid-cols-1 sm:grid-cols-3 lg:grid-cols-5">
-              {orderedServices.slice(0, 5).map((service: any) => (
+              {orderedServices.slice(0, 5).map((service: any, index: number) => (
                 <Link
                   key={service.id}
                   href={`/services/${service.slug}`}
-                  className="group flex min-w-0 flex-col overflow-hidden border-b border-r border-zinc-400 bg-white px-5 py-6 transition duration-300 hover:bg-[#f8f6f1]"
+                  style={{ '--i': index } as React.CSSProperties}
+                  className="sr-item group flex min-w-0 flex-col overflow-hidden border-b border-r border-zinc-400 bg-white px-5 py-6 transition duration-300 hover:bg-[#f8f6f1]"
                 >
                   <ServiceTitle title={service.title} />
                   <div className="mt-2 h-px w-10 bg-zinc-400" />
@@ -394,7 +399,8 @@ export async function ClinicHomePage() {
                   <a
                     key={category.id}
                     href={`/conditions-traitees/${category.slug}`}
-                    className="group flex flex-col items-center border-r border-zinc-400 px-5 py-4 text-center transition hover:bg-[#ece5dc]/40"
+                    style={{ '--i': index } as React.CSSProperties}
+                    className="sr-item group flex flex-col items-center border-r border-zinc-400 px-5 py-4 text-center transition hover:bg-[#ece5dc]/40"
                   >
                     <p className="flex-1 font-[var(--font-barlow-condensed)] text-[0.95rem] font-semibold uppercase leading-[1.2] tracking-[0.05em] text-zinc-900 group-hover:text-zinc-950">
                       <span className="text-red-600">{category.title.slice(0, 1)}</span>
@@ -439,7 +445,7 @@ export async function ClinicHomePage() {
 
             {/* Rangée unique de cartes */}
             <div className="grid grid-cols-3 gap-1 sm:grid-cols-4 lg:grid-cols-6 mb-8">
-              {professionals.docs.map((professional: any) => {
+              {professionals.docs.map((professional: any, index: number) => {
                 const photoUrl =
                   professional.photo &&
                   typeof professional.photo === 'object' &&
@@ -450,7 +456,8 @@ export async function ClinicHomePage() {
                   <a
                     key={professional.id}
                     href={`/professionnels/${professional.slug}`}
-                    className="group relative overflow-hidden border border-zinc-400 transition hover:border-zinc-950"
+                    style={{ '--i': index } as React.CSSProperties}
+                    className="sr-item group relative overflow-hidden border border-zinc-400 transition hover:border-zinc-950"
                   >
                     <div className="relative aspect-[3/4] overflow-hidden bg-white">
                       {photoUrl && (
@@ -513,7 +520,8 @@ export async function ClinicHomePage() {
                 {/* Article du jour — même design que la page blogue */}
                 <a
                   href={`/blogue/${dailyPost.slug}`}
-                  className="group flex lg:min-h-[360px] flex-col overflow-hidden bg-zinc-950 border border-zinc-950 p-8 lg:p-10 lg:pb-6 transition hover:border-red-600"
+                  style={{ '--i': 0 } as React.CSSProperties}
+                  className="sr-item group flex lg:min-h-[360px] flex-col overflow-hidden bg-zinc-950 border border-zinc-950 p-8 lg:p-10 lg:pb-6 transition hover:border-red-600"
                 >
                   <div className="flex items-center justify-between">
                     <span className="inline-flex border-l-2 border-red-500 pl-3 font-[var(--font-barlow-condensed)] text-[0.72rem] lg:text-[13px] font-medium uppercase tracking-[0.12em] lg:tracking-[0.22em] text-red-500">
@@ -545,13 +553,14 @@ export async function ClinicHomePage() {
                   {([
                     { post: popularPost, label: 'Article populaire', variant: 'white' as const },
                     { post: recentPost,  label: 'À lire aussi',      variant: 'beige' as const },
-                  ]).filter((item): item is typeof item & { post: NonNullable<typeof item['post']> } => !!item.post).map(({ post: op, label, variant }) => {
+                  ]).filter((item): item is typeof item & { post: NonNullable<typeof item['post']> } => !!item.post).map(({ post: op, label, variant }, index) => {
                     const isWhite = variant === 'white'
                     return (
                       <a
                         key={op.id}
                         href={"/blogue/" + op.slug}
-                        className={`group flex flex-1 flex-col overflow-hidden p-6 lg:min-h-[200px] transition border ${
+                        style={{ '--i': index + 1 } as React.CSSProperties}
+                        className={`sr-item group flex flex-1 flex-col overflow-hidden p-6 lg:min-h-[200px] transition border ${
                           isWhite
                             ? 'bg-white border-zinc-400 hover:border-zinc-950'
                             : 'bg-stone-100 border-stone-400 hover:border-zinc-950'

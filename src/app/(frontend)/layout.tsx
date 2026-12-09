@@ -6,6 +6,7 @@ import { DM_Sans } from 'next/font/google'
 import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
+import { AnimationsFinies } from '@/components/ui/AnimationsFinies'
 import { CookieConsentBanner } from '@/components/analytics/CookieConsentBanner'
 import { LocalBusinessJsonLd } from '@/components/seo/LocalBusinessJsonLd'
 import { Footer } from '@/Footer/Component'
@@ -44,11 +45,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   >
     <head>
       <InitTheme />
+      {/* Sans JavaScript, le thème n'est jamais posé et html resterait à opacity 0 (globals.css) */}
+      <noscript dangerouslySetInnerHTML={{ __html: '<style>html{opacity:1}</style>' }} />
       <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
     </head>
 
     <body className="overflow-x-clip">
       <Providers>
+        <AnimationsFinies />
         <LocalBusinessJsonLd />
 
         <AdminBar
