@@ -323,6 +323,78 @@
   }
 }
 
+/* ─── Phase 2 : conditions et professionnels ─────────────────────────── */
+@keyframes cs-trace-v {
+  from {
+    scale: 1 0;
+  }
+}
+
+/* Trait rouge vertical du haut de page : se trace de haut en bas */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme] .hero-trait-v:not(.anim-fini) {
+    transform-origin: center top;
+    animation: cs-trace-v 0.9s var(--ease-doux) backwards;
+    animation-delay: calc(var(--pas, 0) * 120ms + 60ms);
+  }
+}
+
+@media (min-width: 1024px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* Petit trait rouge centré dans une carte : se trace juste après l'arrivée de sa carte */
+  .sr-hidden:not(.sr-visible) .sr-trait-carte {
+    scale: 0 1;
+  }
+
+  .sr-visible .sr-trait-carte:not(.anim-fini) {
+    animation: cs-trace 0.8s var(--ease-doux) backwards;
+    animation-delay: calc(var(--i, 0) * 90ms + 520ms);
+  }
+
+  /* Cartes hors ScrollReveal (pages de détail) : celles qui entrent à l'écran
+     ensemble montent une à une (--lot posé par RevealOnView) */
+  .apparait[data-reveal]:not(.est-vue) {
+    opacity: 0;
+  }
+
+  .apparait.est-vue:not(.anim-fini) {
+    animation: cs-monte 0.8s var(--ease-doux) backwards;
+    animation-delay: calc(var(--lot, 0) * 90ms + 60ms);
+  }
+}
+
+/* Cartes cliquables : léger soulèvement au survol ; l'image grossit à peine ;
+   la flèche avance un peu. Rien ne bouge en mouvement réduit. */
+.carte-lift {
+  transition-property: color, background-color, border-color, box-shadow, translate;
+  transition-duration: 0.35s;
+  transition-timing-function: var(--ease-doux);
+}
+
+.carte-zoom,
+.fleche-pousse {
+  transition: scale 0.7s var(--ease-doux), translate 0.3s var(--ease-doux);
+}
+
+.carte-lift:focus-visible {
+  outline: 2px solid #dc2626;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .carte-lift:hover {
+    translate: 0 -3px;
+    box-shadow: 0 16px 30px -22px rgb(24 24 27 / 0.45);
+  }
+
+  .group:hover .carte-zoom {
+    scale: 1.04;
+  }
+
+  .group:hover .fleche-pousse {
+    translate: 4px 0;
+  }
+}
+
 /* Boutons de rendez-vous : léger soulèvement au survol, focus bien visible */
 .btn-lift {
   transition-property: color, background-color, border-color, box-shadow, translate;

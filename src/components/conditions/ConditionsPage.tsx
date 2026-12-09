@@ -61,31 +61,31 @@ export async function ConditionsPage() {
 
   return (
     <main className="relative bg-white text-zinc-950 isolate">
-      <GeometricShapes />
+      <GeometricShapes animate />
 
       {/* ─── Section 1 — Hero ─────────────────────────────────────────── */}
       <section className="bg-white pt-36 pb-16 lg:pt-40 lg:pb-20">
-        <ScrollReveal>
+        <div>
           <div className="relative z-10 mx-auto max-w-[1200px] px-6 lg:px-8">
 
             <div className="grid grid-cols-1 lg:grid-cols-[460px_1fr_280px] lg:min-h-[360px]">
 
-              {/* Gauche — message + actions */}
+              {/* Gauche — message + actions (cascade au chargement) */}
               <div className="flex flex-col justify-center py-8 lg:py-12 lg:pr-16">
-                <p className="text-[0.72rem] font-medium uppercase tracking-[0.12em] text-red-600">Conditions traitées</p>
-                <h1 className="mt-4 font-[var(--font-barlow-condensed)] text-[clamp(2.2rem,5.5vw,4.5rem)] font-medium uppercase leading-[1.0] text-zinc-950">
+                <p className="hero-pas text-[0.72rem] font-medium uppercase tracking-[0.12em] text-red-600" style={{ '--pas': 0 } as React.CSSProperties}>Conditions traitées</p>
+                <h1 className="hero-pas mt-4 font-[var(--font-barlow-condensed)] text-[clamp(2.2rem,5.5vw,4.5rem)] font-medium uppercase leading-[1.0] text-zinc-950" style={{ '--pas': 1 } as React.CSSProperties}>
                   Vous avez<br />mal où?
                 </h1>
-                <div className="mt-6 h-[2px] w-14 bg-red-600" />
-                <p className="mt-6 max-w-[380px] text-[1rem] leading-7 text-zinc-800">
+                <div className="hero-trait mt-6 h-[2px] w-14 bg-red-600" style={{ '--pas': 2 } as React.CSSProperties} />
+                <p className="hero-pas mt-6 max-w-[380px] text-[1rem] leading-7 text-zinc-800" style={{ '--pas': 3 } as React.CSSProperties}>
                   Parcourez les conditions que nous traitons et voyez si quelque chose correspond à ce que vous ressentez. Notre équipe est là pour vous orienter.
                 </p>
-                <div className="mt-8 flex flex-wrap items-center gap-3">
+                <div className="hero-pas mt-8 flex flex-wrap items-center gap-3" style={{ '--pas': 4 } as React.CSSProperties}>
                   <a
                     href={JANE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex min-h-[46px] items-center gap-3 border border-red-600 bg-red-600 px-6 text-[12px] font-bold uppercase tracking-[0.16em] text-white transition hover:bg-white hover:text-red-600"
+                    className="btn-lift group inline-flex min-h-[46px] items-center gap-3 border border-red-600 bg-red-600 px-6 text-[12px] font-bold uppercase tracking-[0.16em] text-white transition hover:bg-white hover:text-red-600"
                   >
                     <span className="whitespace-nowrap">Prendre rendez-vous</span>
                     <svg aria-hidden="true" viewBox="0 0 44 10" className="h-2.5 w-8 flex-shrink-0 transition duration-200 group-hover:translate-x-1">
@@ -94,14 +94,14 @@ export async function ConditionsPage() {
                   </a>
                   <a
                     href="#conditions-grid"
-                    className="inline-flex min-h-[46px] items-center border border-red-600 px-6 text-[12px] font-bold uppercase tracking-[0.16em] text-red-600 transition hover:bg-red-600 hover:text-white whitespace-nowrap"
+                    className="btn-lift inline-flex min-h-[46px] items-center border border-red-600 px-6 text-[12px] font-bold uppercase tracking-[0.16em] text-red-600 transition hover:bg-red-600 hover:text-white whitespace-nowrap"
                   >
                     Je ne suis pas certain de où ↓
                   </a>
                 </div>
               </div>
 
-              {/* Photo — femme questionnement */}
+              {/* Photo — femme questionnement : visible tout de suite, glisse doucement en place */}
               <div className="hidden lg:block relative overflow-hidden bg-white">
                 <div className="absolute inset-y-8 lg:inset-y-12 left-1/2 w-[260px] -translate-x-1/2">
                   <Image
@@ -109,7 +109,7 @@ export async function ConditionsPage() {
                     alt="Femme qui se questionne sur sa condition de santé"
                     fill
                     sizes="220px"
-                    className="object-contain object-bottom pointer-events-none"
+                    className="hero-glisse object-contain object-bottom pointer-events-none"
                     priority
                   />
                 </div>
@@ -117,13 +117,14 @@ export async function ConditionsPage() {
 
               {/* Liens rapides — catégories */}
               <div className="hidden lg:flex flex-col justify-center gap-2 self-stretch bg-white px-4 py-6">
-                {categories.docs.map((category: any) => {
+                {categories.docs.map((category: any, idx: number) => {
                   const title = category.title as string
                   return (
                     <a
                       key={category.id}
                       href={`/conditions-traitees/${category.slug}`}
-                      className="group flex items-center justify-between border border-zinc-200 bg-white px-4 py-3 transition hover:border-zinc-400 hover:bg-zinc-50"
+                      style={{ '--pas': 2 + idx * 0.5 } as React.CSSProperties}
+                      className="hero-pas group flex items-center justify-between border border-zinc-200 bg-white px-4 py-3 transition hover:border-zinc-400 hover:bg-zinc-50"
                     >
                       <span className="font-[var(--font-barlow-condensed)] text-[1rem] font-medium uppercase tracking-[0.01em] text-zinc-700 transition group-hover:text-red-600">
                         <span className="text-red-600">{title.charAt(0)}</span>{title.slice(1)}
@@ -138,7 +139,7 @@ export async function ConditionsPage() {
 
             </div>
           </div>
-        </ScrollReveal>
+        </div>
       </section>
 
       {/* ─── Section 2 — Catégories ───────────────────────────────────── */}
@@ -160,7 +161,7 @@ export async function ConditionsPage() {
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                {categories.docs.map((category: any) => {
+                {categories.docs.map((category: any, idx: number) => {
                   const iconSrc = getIconForSlug(category.slug)
                   const dbConditions = (conditionsByCategory[category.id] ?? []).slice(0, 4)
                   const fallback = (categoryFallbackConditions[category.slug] ?? []).map((t) => ({ id: t, title: t }))
@@ -169,7 +170,8 @@ export async function ConditionsPage() {
                     <a
                       key={category.id}
                       href={`/conditions-traitees/${category.slug}`}
-                      className="group flex flex-col bg-white border border-zinc-200 px-5 py-6 transition hover:border-zinc-400 hover:shadow-sm"
+                      className="sr-item carte-lift group flex flex-col bg-white border border-zinc-200 px-5 py-6 transition hover:border-zinc-400 hover:shadow-sm"
+                      style={{ '--i': idx, '--cs-dy': '30px' } as React.CSSProperties}
                     >
                       {/* Illustration circulaire */}
                       <div className="flex h-[120px] w-[120px] flex-shrink-0 items-center justify-center self-center overflow-hidden rounded-full bg-zinc-100">
@@ -179,7 +181,7 @@ export async function ConditionsPage() {
                             alt={`Illustration – ${category.title}`}
                             width={120}
                             height={120}
-                            className={`h-[120px] w-[120px] object-contain mix-blend-multiply ${category.slug === 'dos-et-sacrum' ? 'p-1' : ''}`}
+                            className={`carte-zoom h-[120px] w-[120px] object-contain mix-blend-multiply ${category.slug === 'dos-et-sacrum' ? 'p-1' : ''}`}
                           />
                         ) : null}
                       </div>
@@ -188,7 +190,7 @@ export async function ConditionsPage() {
                       <p className="mt-5 min-h-[2.6rem] font-[var(--font-barlow-condensed)] text-[1.05rem] font-semibold uppercase leading-tight tracking-[0.03em] text-zinc-950 text-center">
                         {category.title}
                       </p>
-                      <div className="mt-2 mx-auto h-[2px] w-8 bg-red-600" />
+                      <div className="sr-trait-carte mt-2 mx-auto h-[2px] w-8 bg-red-600" />
 
                       {/* Bullet list conditions */}
                       {conditions.length > 0 && (
@@ -214,7 +216,7 @@ export async function ConditionsPage() {
               <div className="mt-10 flex justify-center">
                 <a
                   href="#bien-sorienter"
-                  className="group inline-flex min-h-[46px] items-center gap-3 border border-red-600 bg-red-600 px-6 text-[12px] font-bold uppercase tracking-[0.16em] text-white transition hover:bg-white hover:text-red-600"
+                  className="btn-lift group inline-flex min-h-[46px] items-center gap-3 border border-red-600 bg-red-600 px-6 text-[12px] font-bold uppercase tracking-[0.16em] text-white transition hover:bg-white hover:text-red-600"
                 >
                   <span>Besoin qu&apos;on vous guide?</span>
                   <svg aria-hidden="true" viewBox="0 0 20 12" className="h-3 w-5 transition duration-200 group-hover:translate-y-0.5">
@@ -246,7 +248,7 @@ export async function ConditionsPage() {
             <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
 
               {/* Étape 1 */}
-              <div className="relative min-h-[190px] overflow-hidden border border-zinc-200 bg-white px-7 py-7 pb-[130px] sm:pb-7 sm:pr-[150px]">
+              <div className="sr-item relative min-h-[190px] overflow-hidden border border-zinc-200 bg-white px-7 py-7 pb-[130px] sm:pb-7 sm:pr-[150px]" style={{ '--i': 0 } as React.CSSProperties}>
                 <div className="flex gap-2">
                   <span className="flex-shrink-0 font-[var(--font-barlow-condensed)] text-[1rem] font-bold text-red-600">1.</span>
                   <div>
@@ -264,7 +266,7 @@ export async function ConditionsPage() {
               </div>
 
               {/* Étape 2 */}
-              <div className="relative min-h-[190px] overflow-hidden border border-zinc-200 bg-white px-7 py-7 pb-[130px] sm:pb-7 sm:pr-[150px]">
+              <div className="sr-item relative min-h-[190px] overflow-hidden border border-zinc-200 bg-white px-7 py-7 pb-[130px] sm:pb-7 sm:pr-[150px]" style={{ '--i': 1 } as React.CSSProperties}>
                 <div className="flex gap-2">
                   <span className="flex-shrink-0 font-[var(--font-barlow-condensed)] text-[1rem] font-bold text-red-600">2.</span>
                   <div>
@@ -282,7 +284,7 @@ export async function ConditionsPage() {
               </div>
 
               {/* Étape 3 */}
-              <div className="grid grid-cols-[1fr_auto] gap-4 border border-zinc-200 bg-white px-7 py-7">
+              <div className="sr-item grid grid-cols-[1fr_auto] gap-4 border border-zinc-200 bg-white px-7 py-7" style={{ '--i': 2 } as React.CSSProperties}>
                 <div>
                   <div className="flex gap-2">
                     <span className="flex-shrink-0 font-[var(--font-barlow-condensed)] text-[1rem] font-bold text-red-600">3.</span>
@@ -307,7 +309,7 @@ export async function ConditionsPage() {
             <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <a
                 href="/contact"
-                className="group inline-flex w-full items-center justify-center gap-3 border border-red-600 bg-red-600 px-6 min-h-[46px] text-[12px] font-bold uppercase tracking-[0.16em] text-white transition hover:bg-white hover:text-red-600 sm:w-auto"
+                className="btn-lift group inline-flex w-full items-center justify-center gap-3 border border-red-600 bg-red-600 px-6 min-h-[46px] text-[12px] font-bold uppercase tracking-[0.16em] text-white transition hover:bg-white hover:text-red-600 sm:w-auto"
               >
                 <span className="whitespace-nowrap">Parler à notre équipe</span>
                 <svg aria-hidden="true" viewBox="0 0 44 10" className="h-2.5 w-8 transition duration-200 group-hover:translate-x-1">
@@ -318,7 +320,7 @@ export async function ConditionsPage() {
                 href={JANE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex w-full items-center justify-center gap-3 border border-red-600 px-6 min-h-[46px] text-[12px] font-bold uppercase tracking-[0.16em] text-red-600 transition hover:bg-red-600 hover:text-white sm:w-auto"
+                className="btn-lift group inline-flex w-full items-center justify-center gap-3 border border-red-600 px-6 min-h-[46px] text-[12px] font-bold uppercase tracking-[0.16em] text-red-600 transition hover:bg-red-600 hover:text-white sm:w-auto"
               >
                 <span className="whitespace-nowrap">Prendre rendez-vous</span>
                 <svg aria-hidden="true" viewBox="0 0 44 10" className="h-2 w-7 transition duration-200 group-hover:translate-x-0.5">

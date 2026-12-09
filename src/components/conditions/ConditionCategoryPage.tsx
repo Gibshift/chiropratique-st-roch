@@ -3,8 +3,8 @@ import { getPayload } from 'payload'
 import { notFound } from 'next/navigation'
 import RichText from '@/components/RichText'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
-import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { GeometricShapes } from '@/components/ui/GeometricShapes'
+import { RevealOnView } from '@/components/ui/RevealOnView'
 
 function ConditionsList({ data }: { data: any }) {
   const items: { text: string; url: string | null }[] = []
@@ -33,17 +33,19 @@ function ConditionsList({ data }: { data: any }) {
         const main = match?.[1]?.trim() || item.text
         const sub = match?.[2]
         const Tag = item.url ? 'a' : 'div' as any
+        const survol = item.url ? 'carte-lift ' : ''
         return (
           <Tag
             key={i}
             {...(item.url ? { href: item.url } : {})}
-            className="group flex items-center justify-between gap-4 border border-zinc-400 bg-white px-5 py-4 no-underline transition hover:border-red-600"
+            data-reveal=""
+            className={`apparait ${survol}group flex items-center justify-between gap-4 border border-zinc-400 bg-white px-5 py-4 no-underline transition hover:border-red-600`}
           >
             <span className="flex flex-col">
               <span className="text-[1rem] font-medium leading-snug text-zinc-800 transition group-hover:text-red-600">{main}</span>
               {sub && <span className="mt-1 text-[0.8rem] leading-snug text-zinc-500">{sub}</span>}
             </span>
-            <span className="flex-shrink-0 text-[1rem] text-red-600">→</span>
+            <span className="fleche-pousse flex-shrink-0 text-[1rem] text-red-600">→</span>
           </Tag>
         )
       })}
@@ -81,35 +83,37 @@ export async function ConditionCategoryPage({ slug }: Props) {
 
   return (
     <main className="relative bg-white text-zinc-950">
-      <GeometricShapes />
+      <GeometricShapes animate />
 
       {/* ─── Section 1 — Hero ─────────────────────────────────────────── */}
       <section className="relative pt-32 pb-0 lg:pt-48">
-        <ScrollReveal>
+        <div>
           <div className="relative z-10 mx-auto max-w-[1200px] px-6 lg:px-8">
-            <Breadcrumb crumbs={[
-              { label: 'Conditions traitées', href: '/conditions-traitees' },
-              { label: category.title },
-            ]} />
+            <div className="hero-pas" style={{ '--pas': 0 } as React.CSSProperties}>
+              <Breadcrumb crumbs={[
+                { label: 'Conditions traitées', href: '/conditions-traitees' },
+                { label: category.title },
+              ]} />
+            </div>
 
             <div className="mt-12 mb-12 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
               <div>
-                <h1 className="font-[var(--font-barlow-condensed)] text-[clamp(2rem,7vw,4.5rem)] font-medium uppercase leading-[1.05] text-zinc-950">
+                <h1 className="hero-pas font-[var(--font-barlow-condensed)] text-[clamp(2rem,7vw,4.5rem)] font-medium uppercase leading-[1.05] text-zinc-950" style={{ '--pas': 1 } as React.CSSProperties}>
                   <span className="text-red-600">{titleFirst}</span>{titleRest}
                 </h1>
               </div>
 
-              <div className="hidden lg:block w-[1px] h-24 flex-shrink-0 self-center bg-red-600" />
+              <div className="hero-trait-v hidden lg:block w-[1px] h-24 flex-shrink-0 self-center bg-red-600" style={{ '--pas': 2 } as React.CSSProperties} />
 
               <div className="lg:max-w-[38%]">
-                <p className="text-[0.72rem] font-medium uppercase tracking-[0.12em] text-red-600">Conditions traitées</p>
+                <p className="hero-pas text-[0.72rem] font-medium uppercase tracking-[0.12em] text-red-600" style={{ '--pas': 3 } as React.CSSProperties}>Conditions traitées</p>
                 {category.subtitle && (
-                  <p className="mt-3 text-[1rem] leading-7 text-zinc-800">{category.subtitle}</p>
+                  <p className="hero-pas mt-3 text-[1rem] leading-7 text-zinc-800" style={{ '--pas': 4 } as React.CSSProperties}>{category.subtitle}</p>
                 )}
               </div>
             </div>
           </div>
-        </ScrollReveal>
+        </div>
       </section>
 
       {/* ─── Section 2 — Contenu (article + sidebar) ────────────────── */}
@@ -151,7 +155,7 @@ export async function ConditionCategoryPage({ slug }: Props) {
                 href={janeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 inline-flex min-h-[46px] items-center border border-red-600 bg-red-600 px-8 font-semibold text-white transition hover:bg-white hover:text-red-600"
+                className="btn-lift mt-6 inline-flex min-h-[46px] items-center border border-red-600 bg-red-600 px-8 font-semibold text-white transition hover:bg-white hover:text-red-600"
               >
                 Prendre rendez-vous
               </a>
@@ -162,42 +166,43 @@ export async function ConditionCategoryPage({ slug }: Props) {
           <aside className="mt-12 flex flex-col gap-6 max-w-[400px] lg:max-w-none lg:mt-14 lg:sticky lg:top-28 lg:self-start">
 
             {/* Services */}
-            <div className="border border-zinc-400 bg-white p-6">
+            <div data-reveal="" className="apparait border border-zinc-400 bg-white p-6">
               <p className="text-[0.65rem] font-medium uppercase tracking-[0.12em] text-zinc-950">Services</p>
               <p className="mt-2 text-[0.9rem] leading-6 text-zinc-700">
                 Découvrez l&apos;ensemble des soins offerts à la clinique.
               </p>
-              <a href="/services" className="mt-4 flex items-center justify-between text-[1rem] font-semibold text-red-600 transition hover:text-zinc-950">
+              <a href="/services" className="group mt-4 flex items-center justify-between text-[1rem] font-semibold text-red-600 transition hover:text-zinc-950">
                 <span>Voir tous nos services</span>
-                <span>→</span>
+                <span className="fleche-pousse">→</span>
               </a>
             </div>
 
             {/* Professionnels */}
-            <div className="border border-zinc-400 bg-white p-6">
+            <div data-reveal="" className="apparait border border-zinc-400 bg-white p-6">
               <p className="text-[0.65rem] font-medium uppercase tracking-[0.12em] text-zinc-950">Professionnels</p>
               <p className="mt-2 text-[0.9rem] leading-6 text-zinc-700">
                 Rencontrez les professionnels de la clinique.
               </p>
-              <a href="/professionnels" className="mt-4 flex items-center justify-between text-[1rem] font-semibold text-red-600 transition hover:text-zinc-950">
+              <a href="/professionnels" className="group mt-4 flex items-center justify-between text-[1rem] font-semibold text-red-600 transition hover:text-zinc-950">
                 <span>Voir tous nos professionnels</span>
-                <span>→</span>
+                <span className="fleche-pousse">→</span>
               </a>
             </div>
 
             {/* Blogue */}
-            <div className="border border-zinc-400 bg-white p-6">
+            <div data-reveal="" className="apparait border border-zinc-400 bg-white p-6">
               <p className="text-[0.65rem] font-medium uppercase tracking-[0.12em] text-zinc-950">Blogue</p>
               <p className="mt-2 text-[0.9rem] leading-6 text-zinc-700">
                 Des articles simples pour mieux comprendre votre santé.
               </p>
-              <a href="/blogue" className="mt-4 flex items-center justify-between text-[1rem] font-semibold text-red-600 transition hover:text-zinc-950">
+              <a href="/blogue" className="group mt-4 flex items-center justify-between text-[1rem] font-semibold text-red-600 transition hover:text-zinc-950">
                 <span>Voir nos articles</span>
-                <span>→</span>
+                <span className="fleche-pousse">→</span>
               </a>
             </div>
           </aside>
         </div>
+        <RevealOnView />
       </section>
     </main>
   )
