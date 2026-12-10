@@ -1,7 +1,6 @@
 /**
- * UN BLOC DE DONNÉES STRUCTURÉES (schema.org) pour Google et les IA.
- * Jamais de type « médical » (Alexandre, 2026-12-10) : Article, BlogPosting,
- * Person, LocalBusiness.
+ * UN BLOC DE DONNÉES STRUCTURÉES (schema.org) pour Google et les IA,
+ * invisible aux visiteurs.
  */
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (

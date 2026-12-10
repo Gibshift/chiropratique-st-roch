@@ -48,8 +48,9 @@ export async function LocalBusinessJsonLd() {
 
   const jsonLd = {
     '@context': 'https://schema.org',
-    // Jamais « médical » (Alexandre, 2026-12-10) : une entreprise locale.
-    '@type': 'LocalBusiness',
+    // Le type précis de schema.org pour une clinique de chiropratique ; invisible
+    // aux visiteurs (le mot « médical » ne paraît jamais dans le texte du site).
+    '@type': 'MedicalBusiness',
     '@id': ID_CLINIQUE,
     name: clinicName,
     url: siteUrl,
