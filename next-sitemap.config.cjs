@@ -19,6 +19,10 @@ module.exports = {
     '/search',
     '/pages-sitemap.xml',
     '/posts-sitemap.xml',
+    // Ni les images d'aperçu (Facebook) ni robots.txt ne sont des pages (2026-12-10).
+    '/robots.txt',
+    '/opengraph-image*',
+    '/*/opengraph-image*',
   ],
 
   robotsTxtOptions: {

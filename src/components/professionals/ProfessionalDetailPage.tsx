@@ -1,6 +1,8 @@
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { notFound } from 'next/navigation'
+import { getAbsoluteUrl } from '@/utilities/seo'
+import { ID_CLINIQUE, JsonLd } from '@/components/seo/JsonLd'
 import RichText from '@/components/RichText'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { GeometricShapes } from '@/components/ui/GeometricShapes'
@@ -59,6 +61,20 @@ export async function ProfessionalDetailPage({ slug }: Props) {
 
   return (
     <main className="relative bg-white text-zinc-950">
+      {/* LA PERSONNE, POUR GOOGLE ET LES IA (2026-12-10) : son titre, sa clinique. */}
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Person',
+          name: professional.name,
+          jobTitle: professional.title || undefined,
+          description: professional.shortBio || undefined,
+          url: getAbsoluteUrl(`/professionnels/${professional.slug}`),
+          image: photoUrl ? getAbsoluteUrl(photoUrl) : undefined,
+          worksFor: { '@type': 'LocalBusiness', '@id': ID_CLINIQUE, name: 'Chiropratique St-Roch' },
+          workLocation: { '@type': 'LocalBusiness', '@id': ID_CLINIQUE },
+        }}
+      />
       <GeometricShapes animate />
 
       {/* ─── Section 1 — Hero ─────────────────────────────────────────── */}

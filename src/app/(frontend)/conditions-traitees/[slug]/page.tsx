@@ -48,14 +48,15 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     }
   }
 
-  const titleStr =
-    category.seo?.title ||
-    `${category.title} | Chiropratique St-Roch à Québec`
+  // L'ONGLET « SEO » DU CMS S'APPELLE « meta » (2026-12-10) : `category.seo`
+  // n'existait pas, et chaque catégorie avait la même phrase générique.
+  // Ses titres « meta » sont coupés au milieu d'un mot : on garde celui-ci.
+  const titleStr = `${category.title} | Chiropratique St-Roch à Québec`
   const title = { absolute: titleStr }
 
   const description =
-    category.seo?.description ||
-    `Découvrez les conditions traitées dans la catégorie ${category.title} chez Chiropratique St-Roch à Québec.`
+    category.meta?.description ||
+    `${category.title} : les douleurs et conditions que nous traitons le plus souvent à Chiropratique St-Roch, à Québec, en chiropratique, ostéopathie, massothérapie et plus.`
 
   const url = `/conditions-traitees/${category.slug}`
 

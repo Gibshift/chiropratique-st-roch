@@ -8,7 +8,8 @@ import { cache } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import RichText from '@/components/RichText'
-import { getOpenGraphImages } from '@/utilities/seo'
+import { getAbsoluteUrl, getOpenGraphImages } from '@/utilities/seo'
+import { ID_CLINIQUE, JsonLd } from '@/components/seo/JsonLd'
 import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { noOrphanColon } from '@/utilities/typography'
@@ -80,6 +81,27 @@ export default async function BloguePost({ params: paramsPromise }: Args) {
   return (
     <article className="bg-white text-zinc-950">
       <PageClient />
+      {/* L'ARTICLE, POUR GOOGLE ET LES IA (2026-12-10) : titre, date, auteur = la clinique. */}
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          headline: post.title,
+          description: postData.meta?.description || undefined,
+          datePublished: post.publishedAt || undefined,
+          dateModified: postData.updatedAt || post.publishedAt || undefined,
+          inLanguage: 'fr-CA',
+          url: getAbsoluteUrl(url),
+          mainEntityOfPage: getAbsoluteUrl(url),
+          image:
+            postData.heroImage && typeof postData.heroImage === 'object'
+              ? getAbsoluteUrl(postData.heroImage.url)
+              : undefined,
+          articleSection: category?.title || undefined,
+          author: { '@type': 'Organization', '@id': ID_CLINIQUE, name: 'Chiropratique St-Roch' },
+          publisher: { '@type': 'Organization', '@id': ID_CLINIQUE, name: 'Chiropratique St-Roch' },
+        }}
+      />
       <PayloadRedirects disableNotFound url={url} />
       {draft && <LivePreviewListener />}
 
@@ -265,8 +287,11 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     }
   }
 
-  const rawTitle = post.meta?.title || post.title || 'Article santé'
-  const title = rawTitle.length > 38 ? rawTitle.slice(0, 35) + '…' : rawTitle
+  const rawTitle: string = post.meta?.title || post.title || 'Article santé'
+  // LE TITRE ENTIER (2026-12-10) : avant, il était coupé à 35 caractères
+  // (« Torticolis au réveil : quoi faire (… »), et les mots-clés de la fin
+  // disparaissaient. Trop long avec « | Chiropratique St-Roch » : sans le suffixe.
+  const title = rawTitle.length + ' | Chiropratique St-Roch'.length > 62 ? { absolute: rawTitle } : rawTitle
   const description =
     post.meta?.description ||
     'Article de Chiropratique St-Roch sur la santé musculosquelettique, la prévention et les soins multidisciplinaires.'
@@ -278,7 +303,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     description,
     alternates: { canonical: url },
     openGraph: {
-      title,
+      title: rawTitle,
       description,
       url,
       type: 'article',
@@ -287,7 +312,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: rawTitle,
       description,
     },
   }

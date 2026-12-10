@@ -4,16 +4,8 @@ import { getPayload } from 'payload'
 import { getAbsoluteUrl } from '@/utilities/seo'
 
 import { JANE_BASE_URL } from '@/utilities/jane'
-
-const dayMap: Record<string, string> = {
-  dimanche: 'Sunday',
-  lundi: 'Monday',
-  mardi: 'Tuesday',
-  mercredi: 'Wednesday',
-  jeudi: 'Thursday',
-  vendredi: 'Friday',
-  samedi: 'Saturday',
-}
+import { parseOpeningHours } from '@/utilities/heuresOuverture'
+import { ID_CLINIQUE } from '@/components/seo/JsonLd'
 
 const clinicServices = [
   'Chiropratique',
@@ -22,47 +14,6 @@ const clinicServices = [
   'Kinésithérapie',
   'Orthothérapie',
 ]
-
-function normalizeTime(value: string) {
-  const match = value.match(/(\d{1,2})h/i)
-
-  if (!match?.[1]) return null
-
-  return `${match[1].padStart(2, '0')}:00`
-}
-
-function parseOpeningHours(openingHours: any[]) {
-  return openingHours
-    .map((item) => {
-      const day = typeof item.day === 'string' ? item.day.toLowerCase().trim() : ''
-      const hours = typeof item.hours === 'string' ? item.hours : ''
-
-      if (!day || !hours || hours.toLowerCase().includes('fermé')) {
-        return null
-      }
-
-      const [openPart, closePart] = hours.split('-')
-
-      if (!openPart || !closePart) {
-        return null
-      }
-
-      const opens = normalizeTime(openPart)
-      const closes = normalizeTime(closePart)
-
-      if (!opens || !closes || !dayMap[day]) {
-        return null
-      }
-
-      return {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: `https://schema.org/${dayMap[day]}`,
-        opens,
-        closes,
-      }
-    })
-    .filter(Boolean)
-}
 
 export async function LocalBusinessJsonLd() {
   const payload = await getPayload({ config: configPromise })
@@ -97,12 +48,13 @@ export async function LocalBusinessJsonLd() {
 
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'MedicalBusiness',
-    '@id': `${siteUrl}/#localbusiness`,
+    // Jamais « médical » (Alexandre, 2026-12-10) : une entreprise locale.
+    '@type': 'LocalBusiness',
+    '@id': ID_CLINIQUE,
     name: clinicName,
     url: siteUrl,
     image: getAbsoluteUrl('/og-image'),
-    logo: getAbsoluteUrl('/og-image'),
+    logo: getAbsoluteUrl('/logo-st-roch.png'),
     telephone: phone,
     description:
       'Chiropratique St-Roch est une clinique multidisciplinaire située à Québec offrant des soins de chiropratique, d’ostéopathie, de massothérapie, de kinésithérapie et d’orthothérapie.',
